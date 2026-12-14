@@ -42,7 +42,7 @@ Một request RAG dùng Sonnet với 8.200 token đầu vào và 500 token đầ
 1. Ở 0,85 có 8 hit trên 16 cặp, trong đó 7 hit sai (87,5%). Hai câu về SALE50 và SALE20 đạt 0,930 nhưng có thể có điều kiện áp dụng khác nhau. Trả nhầm khiến khách tin rằng mã của mình còn hiệu lực. Kiểm tra entity giữ lại 1 hit đúng và loại cả 7 hit sai.
 2. Ngưỡng 0,95 loại hết cả hit đúng, nên không tiết kiệm được lần gọi nào trên tập này.
 3. Hai câu khác nhau ở từ phủ định, ngày viết bằng chữ hoặc địa danh có thể có cùng tập entity rỗng. Nên giới hạn cache vào FAQ ổn định và tra cứu trực tiếp với dữ liệu cá nhân.
-4. Embedding tốt hơn có thể tăng hit đúng cho câu diễn đạt lại, đồng thời vẫn cho điểm cao khi chỉ khác mã đơn. Cần đo lại cả hai nhóm trước khi kết luận. Kết quả trên dùng trigram offline, chưa gọi Gemini.
+4. Đo thực tế bằng `gemini-embedding-001` (`python ex05_semantic_cache_trap/trap.py --gemini`) trên 16 cặp cho thấy embedding thật đẩy điểm của **cả hai nhóm** lên cao: paraphrase đạt 0,930–0,996 nhưng near-miss cũng đạt 0,860–0,950 (cặp `#55501` vs `#55510` chạm 0,950). Ở ngưỡng 0,85, số hit tăng lên 16/16 với **8/8 false hit** (false-hit rate 50%, nặng hơn về số near-miss lọt qua so với 7/8 ở trigram); ở 0,90 vẫn còn 5 false hit (38%); ở 0,95 đạt 5 true hit, 0 false hit nhưng mất 3/8 paraphrase và near-miss cao nhất đã sát ngưỡng. Kết hợp `entity_guard` ở ngưỡng 0,85 giữ trọn **8/8 true hit và 0 false hit**.
 
 ## Bài 6 · Lấy mẫu log
 
