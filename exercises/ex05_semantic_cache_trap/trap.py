@@ -6,6 +6,10 @@ Tập data/near_miss.jsonl gồm các cặp (câu đã cache, câu mới) có nh
 
     python ex05_semantic_cache_trap/trap.py
     pytest ex05_semantic_cache_trap
+
+Gemini (từ thư mục exercises, đặt GEMINI_API_KEY trong ../.env):
+    python -m pip install -r ../requirements.txt python-dotenv
+    python ex05_semantic_cache_trap/trap.py --gemini
 """
 
 from __future__ import annotations
@@ -103,8 +107,26 @@ def entity_guard(cached: str, incoming: str) -> bool:
     return extract_entities(cached) == extract_entities(incoming)
 
 
+def score_gemini(pairs):
+    from dotenv import load_dotenv
+    from google import genai
+    import os
+
+    load_dotenv(Path(__file__).resolve().parents[2] / ".env", encoding="utf-8-sig")
+    key = os.getenv("GEMINI_API_KEY")
+    if not key:
+        sys.exit("Hãy điền GEMINI_API_KEY trong .env ở thư mục gốc.")
+    texts = list(dict.fromkeys(p[k] for p in pairs for k in ("cached", "incoming")))
+    model = os.getenv("GEMINI_EMBED_MODEL", "gemini-embedding-001")
+    with genai.Client(api_key=key) as client:
+        response = client.models.embed_content(model=model, contents=texts)
+    vectors = {t: np.array(e.values) for t, e in zip(texts, response.embeddings, strict=True)}
+    return score_pairs(pairs, embed_fn=vectors.__getitem__)
+
+
 if __name__ == "__main__":
-    scored = score_pairs(load_pairs())
+    pairs = load_pairs()
+    scored = score_gemini(pairs) if "--gemini" in sys.argv else score_pairs(pairs)
     for s in sorted(scored, key=lambda x: -x["similarity"]):
         tag = "cùng đáp án" if s["same_answer"] else "KHÁC đáp án"
         print(f"{s['similarity']:.3f}  {tag:<12} {s['cached']}  ||  {s['incoming']}")

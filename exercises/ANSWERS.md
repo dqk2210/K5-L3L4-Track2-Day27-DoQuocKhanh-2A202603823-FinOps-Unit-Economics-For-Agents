@@ -25,7 +25,7 @@ Một request RAG dùng Sonnet với 8.200 token đầu vào và 500 token đầ
 
 ## Bài 3 · Chọn ngưỡng cascade
 
-1. Trong [11 ngưỡng](pareto.csv), 0,6 cho chi phí thấp nhất khi yêu cầu giải quyết ít nhất 90%. Agent xử lý đúng 905/1.000 ticket, chuyển 17,4% sang Sonnet. Chi phí mỗi ticket giải quyết được giảm khoảng 75,6%, từ 0,00819 xuống 0,00199 USD (tính theo số chưa làm tròn).
+1. Trong [11 ngưỡng](pareto.csv) (xem thêm [biểu đồ Pareto](pareto.png)), 0,6 cho chi phí thấp nhất khi yêu cầu giải quyết ít nhất 90%. Agent xử lý đúng 905/1.000 ticket, chuyển 17,4% sang Sonnet. Chi phí mỗi ticket giải quyết được giảm khoảng 75,6%, từ 0,00819 xuống 0,00199 USD (tính theo số chưa làm tròn).
 2. Với 1,50 USD mỗi ticket sai, ngưỡng tốt nhất là 1,0. Số ticket cần người xử lý giảm từ 95 xuống 17, kéo chi phí mỗi ticket giải quyết được từ 0,15945 xuống 0,03454 USD. Gọi thẳng Sonnet còn rẻ hơn, ở mức 0,03413 USD.
 3. Khi chưa tính nhân công, chỉ ngưỡng 1,0 đắt hơn Sonnet trực tiếp (0,00860 so với 0,00819 USD). Mọi ticket đều trả tiền cả hai model để đạt cùng tỷ lệ 98,3%.
 4. Cần kiểm tra độ tin cậy của điểm confidence trên dữ liệu thực theo nhóm khách hàng và độ khó, đo thêm p95 độ trễ và chi phí chuyển người. Chạy thử trên một phần lưu lượng và theo dõi tỷ lệ giải quyết vì ngưỡng 0,6 chỉ vượt yêu cầu 0,5 điểm phần trăm.
@@ -35,7 +35,7 @@ Một request RAG dùng Sonnet với 8.200 token đầu vào và 500 token đầ
 1. Sonnet hòa vốn ở 20,8% với TTL 5 phút và 51,3% với TTL 1 giờ. Chọn 1 giờ khi nhiều lần tái sử dụng cách nhau 5–60 phút và chi phí đọc, ghi kỳ vọng thấp hơn cả phương án 5 phút lẫn không cache.
 2. Đặt phần ổn định trước cho 9 hit và 1 miss. Đưa mã đơn lên đầu khiến mỗi mã mới đổi khóa prefix, chỉ còn 2 hit và 8 miss. Mỗi miss vẫn ghi cache với giá bằng 1,25 lần giá input thường ở TTL 5 phút.
 3. Với 80% hit, chi phí giảm từ 64.200 xuống 30.120 USD/tháng. Output chiếm 0,005/0,01004 ≈ 49,8% mỗi request. Có thể rút gọn mẫu trả lời, giới hạn token đầu ra và kiểm tra lại chất lượng.
-4. Thí nghiệm trên dùng mô phỏng Python của lab, chưa đo trên llama.cpp.
+4. Đo trên llama.cpp với Qwen3-4B Q4_K_M, một slot và 10 mã đơn theo thứ tự của bài. Lặp mỗi phần ổn định 12 lần để tạo prompt 313 token. Khi đặt phần ổn định trước, 9/10 request tái sử dụng phần lớn prompt (chỉ xử lý lại 9 token), TTFT trung vị 18,5 ms. Khi đặt mã đơn trước, chỉ 2/10 request tái sử dụng được phần lớn prompt, TTFT trung vị 126,5 ms. TTFT được ước lượng bằng thời gian HTTP cục bộ khi sinh đúng một token sau khi làm nóng máy chủ.
 
 ## Bài 5 · Rủi ro của semantic cache
 
